@@ -108,39 +108,6 @@ export const Stocks: React.FC = () => {
         </div>
       )}
 
-      <div className="seg" style={{ marginBottom: 16 }}>
-        <button className={tab === 'stocks' ? 'active' : ''} onClick={() => setTab('stocks')}>Operaciones</button>
-        <button className={tab === 'dividends' ? 'active' : ''} onClick={() => setTab('dividends')}>Dividendos</button>
-      </div>
-
-      {tab === 'stocks' ? (
-        <CrudModule
-          title="Operaciones"
-          singular="Operación"
-          rows={db.stocks}
-          fields={stockFields}
-          columns={stockColumns}
-          searchKeys={['ticker', 'broker', 'market']}
-          sortKey="date"
-          sortDir="desc"
-          onSave={handleSaveTx}
-          onDelete={handleDeleteTx}
-        />
-      ) : (
-        <CrudModule
-          title="Dividendos cobrados"
-          singular="Dividendo"
-          rows={db.dividends}
-          fields={dividendFields}
-          columns={dividendColumns}
-          searchKeys={['ticker', 'notes']}
-          sortKey="date"
-          sortDir="desc"
-          onSave={handleSaveDiv}
-          onDelete={handleDeleteDiv}
-        />
-      )}
-
       <Card className="module-card">
         <div className="module-head">
           <div className="module-head-title">Posiciones</div>
@@ -176,6 +143,39 @@ export const Stocks: React.FC = () => {
           </table>
         </div>
       </Card>
+
+      <div className="seg" style={{ marginBottom: 16 }}>
+        <button className={tab === 'stocks' ? 'active' : ''} onClick={() => setTab('stocks')}>Operaciones</button>
+        <button className={tab === 'dividends' ? 'active' : ''} onClick={() => setTab('dividends')}>Dividendos</button>
+      </div>
+
+      {tab === 'stocks' ? (
+        <CrudModule
+          title="Operaciones"
+          singular="Operación"
+          rows={db.stocks}
+          fields={stockFields}
+          columns={stockColumns}
+          searchKeys={['ticker', 'broker', 'market']}
+          sortKey="date"
+          sortDir="desc"
+          onSave={handleSaveTx}
+          onDelete={handleDeleteTx}
+        />
+      ) : (
+        <CrudModule
+          title="Dividendos cobrados"
+          singular="Dividendo"
+          rows={db.dividends}
+          fields={dividendFields}
+          columns={dividendColumns}
+          searchKeys={['ticker', 'notes']}
+          sortKey="date"
+          sortDir="desc"
+          onSave={handleSaveDiv}
+          onDelete={handleDeleteDiv}
+        />
+      )}
     </section>
   );
 };

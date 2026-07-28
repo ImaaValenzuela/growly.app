@@ -94,6 +94,39 @@ export const Crypto: React.FC = () => {
 
       <Card className="module-card">
         <div className="module-head">
+          <div className="module-head-title">Posiciones</div>
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Símbolo</th><th>Cantidad</th><th>Costo prom.</th><th>Precio actual</th><th>Valor de mercado</th><th>G/P no realizada</th><th>ROI</th><th>G/P realizada</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visiblePositions.length === 0 ? (
+                <tr className="empty-row"><td colSpan={8}>Sin posiciones todavía.</td></tr>
+              ) : (
+                visiblePositions.map((p) => (
+                  <tr key={p.symbol}>
+                    <td><strong>{p.symbol}</strong>{!p.isLive && p.qty > 0 && <span className="pill" style={{ marginLeft: 6 }}>costo</span>}</td>
+                    <td>{fmtNumber(p.qty, 8)}</td>
+                    <td>{fmtMoney(p.avgCost, 'USD')}</td>
+                    <td>{fmtMoney(p.currentPrice, 'USD')}</td>
+                    <td>{fmtMoney(p.marketValue, 'USD')}</td>
+                    <td className={p.unrealizedPL >= 0 ? 'text-green' : 'text-red'}>{fmtMoney(p.unrealizedPL, 'USD')}</td>
+                    <td><Pct value={p.roi} /></td>
+                    <td className={p.realizedPL >= 0 ? 'text-green' : 'text-red'}>{fmtMoney(p.realizedPL, 'USD')}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      <Card className="module-card">
+        <div className="module-head">
           <div className="module-head-title">Operaciones</div>
           <div className="module-tools">
             <Button variant="primary" size="sm" icon={<PlusIcon />} onClick={() => { setEditingTx(null); setFormOpen(true); }}>
@@ -127,39 +160,6 @@ export const Crypto: React.FC = () => {
                         <button className="icon-btn danger" title="Eliminar" onClick={() => setConfirmDeleteId(t.id)}><DeleteIcon /></button>
                       </div>
                     </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
-      <Card className="module-card">
-        <div className="module-head">
-          <div className="module-head-title">Posiciones</div>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Símbolo</th><th>Cantidad</th><th>Costo prom.</th><th>Precio actual</th><th>Valor de mercado</th><th>G/P no realizada</th><th>ROI</th><th>G/P realizada</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visiblePositions.length === 0 ? (
-                <tr className="empty-row"><td colSpan={8}>Sin posiciones todavía.</td></tr>
-              ) : (
-                visiblePositions.map((p) => (
-                  <tr key={p.symbol}>
-                    <td><strong>{p.symbol}</strong>{!p.isLive && p.qty > 0 && <span className="pill" style={{ marginLeft: 6 }}>costo</span>}</td>
-                    <td>{fmtNumber(p.qty, 8)}</td>
-                    <td>{fmtMoney(p.avgCost, 'USD')}</td>
-                    <td>{fmtMoney(p.currentPrice, 'USD')}</td>
-                    <td>{fmtMoney(p.marketValue, 'USD')}</td>
-                    <td className={p.unrealizedPL >= 0 ? 'text-green' : 'text-red'}>{fmtMoney(p.unrealizedPL, 'USD')}</td>
-                    <td><Pct value={p.roi} /></td>
-                    <td className={p.realizedPL >= 0 ? 'text-green' : 'text-red'}>{fmtMoney(p.realizedPL, 'USD')}</td>
                   </tr>
                 ))
               )}
