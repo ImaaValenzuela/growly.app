@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 
 const STORAGE_KEY = 'wealthDashboardDB_v1';
 const DEFAULT_INCOME_CATS = ['Salario','Freelance','Dividendos','Intereses','Alquileres','Ventas','Otros'];
