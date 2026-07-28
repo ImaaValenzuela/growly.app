@@ -5,6 +5,21 @@ const STORAGE_KEY = 'wealthDashboardDB_v1';
 const DEFAULT_INCOME_CATS = ['Salario','Freelance','Dividendos','Intereses','Alquileres','Ventas','Otros'];
 const DEFAULT_EXPENSE_CATS = ['Alimentación','Transporte','Salud','Educación','Viajes','Servicios','Impuestos','Compras','Ocio','Seguros','Suscripciones','Inversiones','Otros'];
 
+export type CryptoTxType = 'BUY' | 'SELL' | 'TRANSFER' | 'STAKING' | 'AIRDROP' | 'FORK' | 'SPLIT';
+
+export type CryptoTx = {
+  id: string;
+  date: string;
+  type: CryptoTxType;
+  symbol: string;
+  exchange: string;
+  quantity: number;
+  price: number;
+  fee: number;
+  wallet: string;
+  notes: string;
+};
+
 type DBState = {
   settings: {
     twelveDataApiKey: string | null;
@@ -14,7 +29,7 @@ type DBState = {
     expenseCategories: string[];
     bankAccounts: any[];
   };
-  crypto: any[];
+  crypto: CryptoTx[];
   mining: any[];
   stocks: any[];
   dividends: any[];
@@ -30,7 +45,7 @@ type DBState = {
   recurringContributions: any[];
   netWorthHistory: any[];
   rebalanceTargets: { crypto: number; mining: number; stocks: number; realEstate: number; zurich: number; savingsUsd: number; pesos: number; otros: number };
-  cryptoPricesCache: any;
+  cryptoPricesCache: Record<string, { usd: number }>;
   cryptoPricesUpdatedAt: number | null;
   cryptoFetchFailed: boolean;
   stockPricesCache: any;
