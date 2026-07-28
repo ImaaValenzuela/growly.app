@@ -5,6 +5,7 @@ type SidebarProps = {
   setActiveSection: (section: string) => void;
   theme: string;
   toggleTheme: () => void;
+  isOpen: boolean;
 };
 
 const navItems = [
@@ -26,9 +27,9 @@ const navItems = [
   { id: 'settings', emoji: '⚙️', label: 'Configuración' },
 ];
 
-export const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, theme, toggleTheme }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, theme, toggleTheme, isOpen }) => {
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
       <div className="brand">
         <div className="brand-mark">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">

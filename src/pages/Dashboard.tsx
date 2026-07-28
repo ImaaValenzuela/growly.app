@@ -1,17 +1,14 @@
 import React from 'react';
-import { useStore } from '../store/StoreProvider';
 import { StatCard } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 
 export const Dashboard: React.FC = () => {
-  const { db } = useStore();
-
   // En el HTML original había un sistema complejo de cálculo de assets y liabilities.
   // Como estamos portando, aquí puedes usar placeholders e ir integrando la lógica después.
   
   // Fake calculation based on what we would have read from DB
-  const totalAssets = 0; // db.crypto + db.stocks + db.realEstate etc.
-  const totalLiabilities = 0; // db.liabilities.reduce(...)
+  const totalAssets = 0; 
+  const totalLiabilities = 0;
   const netWorth = totalAssets - totalLiabilities;
   const monthBalance = 0; // incomes - expenses current month
 

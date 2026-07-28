@@ -24,6 +24,7 @@ const Settings = () => <section className="section active"><div className="topba
 function App() {
   const [activeSection, setActiveSection] = React.useState('dashboard');
   const [theme, setTheme] = React.useState('light');
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
@@ -64,8 +65,23 @@ function App() {
 
   return (
     <div className="app">
-      <Sidebar activeSection={activeSection} setActiveSection={setActiveSection} theme={theme} toggleTheme={toggleTheme} />
+      <div 
+        className={`app-overlay ${isSidebarOpen ? 'open' : ''}`} 
+        onClick={() => setIsSidebarOpen(false)}
+      />
+      <Sidebar 
+        activeSection={activeSection} 
+        setActiveSection={(s) => { setActiveSection(s); setIsSidebarOpen(false); }} 
+        theme={theme} 
+        toggleTheme={toggleTheme}
+        isOpen={isSidebarOpen}
+      />
       <main className="main">
+        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '16px' }}>
+          <button className="menu-toggle" onClick={() => setIsSidebarOpen(true)}>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+        </div>
         {renderSection()}
       </main>
     </div>
