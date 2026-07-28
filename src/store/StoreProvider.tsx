@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { defaultDB, mergeDeep } from './db';
 
 const STORAGE_KEY = 'wealthDashboardDB_v1';
-const DEFAULT_INCOME_CATS = ['Salario','Freelance','Dividendos','Intereses','Alquileres','Ventas','Otros'];
-const DEFAULT_EXPENSE_CATS = ['Alimentación','Transporte','Salud','Educación','Viajes','Servicios','Impuestos','Compras','Ocio','Seguros','Suscripciones','Inversiones','Otros'];
+
+export type Currency = 'USD' | 'ARS' | 'EUR' | 'BRL' | 'CHF' | 'GBP';
 
 export type CryptoTxType = 'BUY' | 'SELL' | 'TRANSFER' | 'STAKING' | 'AIRDROP' | 'FORK' | 'SPLIT';
 
@@ -20,78 +21,199 @@ export type CryptoTx = {
   notes: string;
 };
 
-type DBState = {
+export type MiningEquipment = {
+  id: string;
+  name: string;
+  equipType: 'ASIC' | 'GPU';
+  purchaseDate: string;
+  purchasePrice: number;
+  usefulLifeMonths: number;
+  watts: number;
+  hashrate: string;
+  minedCurrency: string;
+  dailyProduction: number;
+  electricityCostKwh: number;
+};
+
+export type StockTx = {
+  id: string;
+  date: string;
+  type: 'BUY' | 'SELL';
+  ticker: string;
+  market: string;
+  instrumentType: 'STOCK' | 'CEDEAR' | 'BOND' | 'LETRA' | 'ON' | 'FCI' | 'ETF';
+  broker: string;
+  quantity: number;
+  price: number;
+  currency: Currency;
+  fee: number;
+};
+
+export type Dividend = {
+  id: string;
+  date: string;
+  ticker: string;
+  amount: number;
+  currency: Currency;
+  notes: string;
+};
+
+export type CultivoType = 'Ninguno' | 'Nogales' | 'Pistachos';
+
+export type RealEstateProperty = {
+  id: string;
+  name: string;
+  type: 'Casa' | 'Departamento' | 'Terreno' | 'Local' | 'Otro';
+  address: string;
+  purchaseDate: string;
+  purchasePrice: number;
+  currentValueManual: number;
+  currency: Currency;
+  monthlyRent: number;
+  monthlyExpenses: number;
+  annualTaxes: number;
+  cultivo: CultivoType;
+  plantingYear: number;
+  hectareas: number;
+  notes: string;
+};
+
+export type ZurichContribution = {
+  id: string;
+  date: string;
+  amount: number;
+  currency: 'USD' | 'ARS';
+  fund: 'Fondo 1' | 'Fondo 2' | 'Ambos';
+  notes: string;
+};
+
+export type SavingsAccount = {
+  id: string;
+  name: string;
+  type: 'Caja de ahorro' | 'Efectivo físico' | 'Caja de seguridad' | 'Stablecoins' | 'Money Market' | 'Pesos cash';
+  currency: Currency;
+  balance: number;
+  entity: string;
+  notes: string;
+};
+
+export type Liability = {
+  id: string;
+  name: string;
+  type: 'Tarjeta' | 'Préstamo personal' | 'Hipoteca' | 'Crédito prendario' | 'Deuda familiar' | 'Deuda comercial';
+  creditor: string;
+  originalAmount: number;
+  pendingBalance: number;
+  currency: Currency;
+  rate: number;
+  installment: number;
+  nextDueDate: string;
+  status: 'Activo' | 'Pagado' | 'En mora';
+};
+
+export type IncomeItem = {
+  id: string;
+  date: string;
+  category: string;
+  amount: number;
+  currency: Currency;
+  account: string;
+  description: string;
+};
+
+export type ExpenseItem = {
+  id: string;
+  date: string;
+  category: string;
+  amount: number;
+  currency: Currency;
+  account: string;
+  paymentMethod: 'Efectivo' | 'Tarjeta de débito' | 'Tarjeta de crédito';
+  description: string;
+  installmentNumber: number | null;
+  installmentTotal: number | null;
+  installmentGroupId: string | null;
+};
+
+export type Goal = {
+  id: string;
+  name: string;
+  category: 'Comprar inmueble' | 'Fondo de emergencia' | 'Libertad financiera' | 'Capital para retiro' | 'Viaje' | 'Otro';
+  targetAmount: number;
+  currentAmount: number;
+  currency: 'USD' | 'ARS';
+  targetDate: string;
+  notes: string;
+};
+
+export type RecurringGoal = {
+  id: string;
+  name: string;
+  amount: number;
+  currency: 'USD' | 'ARS';
+  destination: 'Ahorro en efectivo/cuenta' | 'Bitcoin' | 'USDT' | 'CEDEARs' | 'Otro';
+  destinationDetail: string;
+  dayOfMonth: number;
+  status: 'Activo' | 'Pausado';
+};
+
+export type RecurringContribution = {
+  planId: string;
+  month: string;
+  date: string;
+  amount: number;
+  currency: 'USD' | 'ARS';
+};
+
+export type NetWorthSnapshot = {
+  date: string;
+  netWorthUSD: number;
+  totalAssetsUSD: number;
+  totalLiabilitiesUSD: number;
+  breakdown: { crypto: number; mining: number; stocks: number; realEstate: number; zurich: number; savingsUsd: number; pesos: number; otros: number };
+};
+
+export type StockPriceCacheEntry = { price: number; source: string; updatedAt: number };
+
+export type BenchmarkPoint = { date: string; close: number };
+export type InflationPoint = { date: string; valor: number };
+
+export type DBState = {
   settings: {
     twelveDataApiKey: string | null;
     finnhubApiKey: string | null;
     cedearMap: Record<string, string>;
     incomeCategories: string[];
     expenseCategories: string[];
-    bankAccounts: any[];
+    bankAccounts: string[];
   };
   crypto: CryptoTx[];
-  mining: any[];
-  stocks: any[];
-  dividends: any[];
-  realEstate: any[];
-  zurich: any[];
+  mining: MiningEquipment[];
+  stocks: StockTx[];
+  dividends: Dividend[];
+  realEstate: RealEstateProperty[];
+  zurich: ZurichContribution[];
   zurichValorActual: { value: number | null; updatedAt: number | null };
-  savings: any[];
-  liabilities: any[];
-  incomes: any[];
-  expenses: any[];
-  goals: any[];
-  recurringGoals: any[];
-  recurringContributions: any[];
-  netWorthHistory: any[];
+  savings: SavingsAccount[];
+  liabilities: Liability[];
+  incomes: IncomeItem[];
+  expenses: ExpenseItem[];
+  goals: Goal[];
+  recurringGoals: RecurringGoal[];
+  recurringContributions: RecurringContribution[];
+  netWorthHistory: NetWorthSnapshot[];
   rebalanceTargets: { crypto: number; mining: number; stocks: number; realEstate: number; zurich: number; savingsUsd: number; pesos: number; otros: number };
   cryptoPricesCache: Record<string, { usd: number }>;
   cryptoPricesUpdatedAt: number | null;
   cryptoFetchFailed: boolean;
-  stockPricesCache: any;
+  stockPricesCache: Record<string, StockPriceCacheEntry>;
+  stockPricesUpdatedAt: number | null;
+  stockFetchFailed: boolean;
   fx: { mep: number | null; oficial: number | null; updatedAt: number | null; fetchFailed: boolean };
   fxRatesUSD: { EUR: number | null; BRL: number | null; CHF: number | null; GBP: number | null; updatedAt: number | null; fetchFailed: boolean };
-  benchmarkCache: { sp500: number | null; sp500Failed: boolean; inflacion: number | null; inflacionInteranual: number | null; inflacionFailed: boolean; updatedAt: number | null };
+  benchmarkCache: { sp500: BenchmarkPoint[] | null; sp500Failed: boolean; inflacion: InflationPoint[] | null; inflacionFailed: boolean; updatedAt: number | null };
   migratedFromOld: boolean;
 };
-
-const defaultDB = (): DBState => ({
-  settings: {
-    twelveDataApiKey: null,
-    finnhubApiKey: null,
-    cedearMap: {},
-    incomeCategories: [...DEFAULT_INCOME_CATS],
-    expenseCategories: [...DEFAULT_EXPENSE_CATS],
-    bankAccounts: []
-  },
-  crypto: [], mining: [], stocks: [], dividends: [], realEstate: [],
-  zurich: [], zurichValorActual: { value: null, updatedAt: null },
-  savings: [], liabilities: [], incomes: [], expenses: [],
-  goals: [], recurringGoals: [], recurringContributions: [],
-  netWorthHistory: [],
-  rebalanceTargets: { crypto: 0, mining: 0, stocks: 0, realEstate: 0, zurich: 0, savingsUsd: 0, pesos: 0, otros: 0 },
-  cryptoPricesCache: {}, cryptoPricesUpdatedAt: null, cryptoFetchFailed: false,
-  stockPricesCache: {},
-  fx: { mep: null, oficial: null, updatedAt: null, fetchFailed: false },
-  fxRatesUSD: { EUR: null, BRL: null, CHF: null, GBP: null, updatedAt: null, fetchFailed: false },
-  benchmarkCache: { sp500: null, sp500Failed: false, inflacion: null, inflacionInteranual: null, inflacionFailed: false, updatedAt: null },
-  migratedFromOld: false
-});
-
-function isPlainObject(v: any) { return v && typeof v === 'object' && !Array.isArray(v); }
-
-function mergeDeep(defaults: any, incoming: any): any {
-  if (incoming === undefined || incoming === null) return defaults;
-  if (Array.isArray(defaults)) return Array.isArray(incoming) ? incoming : defaults;
-  if (isPlainObject(defaults)) {
-    if (!isPlainObject(incoming)) return defaults;
-    const out: any = {};
-    Object.keys(defaults).forEach((k) => { out[k] = mergeDeep(defaults[k], incoming[k]); });
-    Object.keys(incoming).forEach((k) => { if (!(k in out)) out[k] = incoming[k]; });
-    return out;
-  }
-  return incoming;
-}
 
 type StoreContextType = {
   db: DBState;

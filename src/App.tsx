@@ -4,22 +4,20 @@ import './index.css';
 
 import { Dashboard } from './pages/Dashboard';
 import { Crypto } from './pages/Crypto';
-
-// For now, these are placeholder components representing the sections
-const Mining = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">⛏️ Minería</h1></div></div></section>;
-const Stocks = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">📈 Acciones / CEDEARs</h1></div></div></section>;
-const RealEstate = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">🏡 Bienes Raíces</h1></div></div></section>;
-const Zurich = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">🛡️ Zurich</h1></div></div></section>;
-const Savings = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">💰 Ahorro en USD y Efectivo</h1></div></div></section>;
-const Liabilities = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">💳 Pasivos</h1></div></div></section>;
-const Incomes = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">💵 Ingresos</h1></div></div></section>;
-const Expenses = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">🧾 Gastos</h1></div></div></section>;
-const Goals = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">🎯 Objetivos Financieros</h1></div></div></section>;
-const Calendar = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">📅 Calendario Financiero</h1></div></div></section>;
-const CsvImport = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">📥 Importar Movimientos (CSV)</h1></div></div></section>;
-const Indicators = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">📊 Indicadores y Riesgo</h1></div></div></section>;
-const Rebalance = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">⚖️ Rebalanceo de Cartera</h1></div></div></section>;
-const Settings = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">⚙️ Configuración</h1></div></div></section>;
+import { Mining } from './pages/Mining';
+import { Stocks } from './pages/Stocks';
+import { RealEstate } from './pages/RealEstate';
+import { Zurich } from './pages/Zurich';
+import { Savings } from './pages/Savings';
+import { Liabilities } from './pages/Liabilities';
+import { Incomes } from './pages/Incomes';
+import { Expenses } from './pages/Expenses';
+import { Goals } from './pages/Goals';
+import { Calendar } from './pages/Calendar';
+import { CsvImport } from './pages/CsvImport';
+import { Indicators } from './pages/Indicators';
+import { Rebalance } from './pages/Rebalance';
+import { Settings } from './pages/Settings';
 
 function App() {
   const [activeSection, setActiveSection] = React.useState('dashboard');

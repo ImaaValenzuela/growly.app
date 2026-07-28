@@ -4,11 +4,12 @@ import type { ReactNode } from 'react';
 type CardProps = {
   children: ReactNode;
   className?: string;
+  style?: React.CSSProperties;
 };
 
-export const Card: React.FC<CardProps> = ({ children, className = '' }) => {
+export const Card: React.FC<CardProps> = ({ children, className = '', style }) => {
   return (
-    <div className={`card ${className}`}>
+    <div className={`card ${className}`} style={style}>
       {children}
     </div>
   );
@@ -16,7 +17,7 @@ export const Card: React.FC<CardProps> = ({ children, className = '' }) => {
 
 type StatCardProps = {
   label: string;
-  value: string | number;
+  value: ReactNode;
   valueColor?: 'green' | 'red' | 'blue' | 'neutral';
   subtext?: string;
 };
