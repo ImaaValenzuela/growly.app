@@ -1,122 +1,75 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React from 'react';
+import { Sidebar } from './components/layout/Sidebar';
+import './index.css';
+
+import { Dashboard } from './pages/Dashboard';
+import { Crypto } from './pages/Crypto';
+
+// For now, these are placeholder components representing the sections
+const Mining = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">⛏️ Minería</h1></div></div></section>;
+const Stocks = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">📈 Acciones / CEDEARs</h1></div></div></section>;
+const RealEstate = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">🏡 Bienes Raíces</h1></div></div></section>;
+const Zurich = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">🛡️ Zurich</h1></div></div></section>;
+const Savings = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">💰 Ahorro en USD y Efectivo</h1></div></div></section>;
+const Liabilities = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">💳 Pasivos</h1></div></div></section>;
+const Incomes = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">💵 Ingresos</h1></div></div></section>;
+const Expenses = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">🧾 Gastos</h1></div></div></section>;
+const Goals = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">🎯 Objetivos Financieros</h1></div></div></section>;
+const Calendar = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">📅 Calendario Financiero</h1></div></div></section>;
+const CsvImport = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">📥 Importar Movimientos (CSV)</h1></div></div></section>;
+const Indicators = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">📊 Indicadores y Riesgo</h1></div></div></section>;
+const Rebalance = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">⚖️ Rebalanceo de Cartera</h1></div></div></section>;
+const Settings = () => <section className="section active"><div className="topbar"><div><h1 className="page-title">⚙️ Configuración</h1></div></div></section>;
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [activeSection, setActiveSection] = React.useState('dashboard');
+  const [theme, setTheme] = React.useState('light');
+
+  const toggleTheme = () => {
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('wealthDashboard_theme', newTheme);
+  };
+
+  React.useEffect(() => {
+    const savedTheme = localStorage.getItem('wealthDashboard_theme');
+    if (savedTheme === 'dark') {
+      setTheme('dark');
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  }, []);
+
+  const renderSection = () => {
+    switch (activeSection) {
+      case 'dashboard': return <Dashboard />;
+      case 'crypto': return <Crypto />;
+      case 'mining': return <Mining />;
+      case 'stocks': return <Stocks />;
+      case 'realestate': return <RealEstate />;
+      case 'zurich': return <Zurich />;
+      case 'savings': return <Savings />;
+      case 'liabilities': return <Liabilities />;
+      case 'incomes': return <Incomes />;
+      case 'expenses': return <Expenses />;
+      case 'goals': return <Goals />;
+      case 'calendar': return <Calendar />;
+      case 'csvimport': return <CsvImport />;
+      case 'indicators': return <Indicators />;
+      case 'rebalance': return <Rebalance />;
+      case 'settings': return <Settings />;
+      default: return <Dashboard />;
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <div className="app">
+      <Sidebar activeSection={activeSection} setActiveSection={setActiveSection} theme={theme} toggleTheme={toggleTheme} />
+      <main className="main">
+        {renderSection()}
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
